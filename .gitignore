@@ -1,0 +1,8 @@
+.env
+node_modules/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+public/uploads/*
+!public/uploads/.gitkeep
+npm-debug.log*

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>អ្នកគ្រប់គ្រង | ហាងរបស់យើង</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { font-family: "Kantumruy Pro", sans-serif; color: #20302b; background: #f6f7f2; --green: #245c46; --line: #e4e9e3; --muted: #6b7771; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.6; }
+    button, input, textarea, select { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 28px)); margin-inline: auto; }
+    header { background: white; border-bottom: 1px solid var(--line); }
+    .topbar { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; color: #194533; font-size: 1.15rem; }
+    h2 { margin: 0 0 13px; font-size: 1.25rem; }
+    h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    main { padding: 22px 0 44px; }
+    .panel { padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .login { width: min(430px, 100%); margin: 8vh auto; }
+    .dashboard { display: grid; gap: 16px; }
+    .field { display: grid; gap: 4px; margin-bottom: 11px; font-weight: 600; font-size: .92rem; }
+    .field input, .field textarea { width: 100%; min-height: 43px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: white; }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field input:focus, .field textarea:focus { outline: 2px solid #245c4628; border-color: var(--green); }
+    .button { min-height: 39px; padding: 7px 12px; border: 0; border-radius: 9px; background: var(--green); color: white; font-weight: 600; cursor: pointer; }
+    .button:hover:not(:disabled) { background: #194533; }
+    .button:disabled { opacity: .55; cursor: not-allowed; }
+    .button.light { border: 1px solid var(--line); background: white; color: #20302b; }
+    .button.red { background: #a33131; }
+    .button.small { min-height: 32px; padding: 4px 8px; font-size: .83rem; }
+    .toolbar, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .toolbar { justify-content: space-between; margin-bottom: 12px; }
+    .actions { margin-top: 3px; }
+    .message { margin: 10px 0 0; color: var(--muted); }
+    .error { color: #a33131; }
+    .preview { display: block; width: min(220px, 100%); max-height: 170px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 9px; object-fit: cover; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 700px; border-collapse: collapse; }
+    th, td { padding: 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: .86rem; font-weight: 600; }
+    td { font-size: .9rem; }
+    .thumb, .no-thumb { width: 52px; height: 46px; border-radius: 7px; object-fit: cover; background: #e9eee8; }
+    .no-thumb { display: inline-grid; place-items: center; color: var(--muted); font-size: .72rem; }
+    .muted { color: var(--muted); font-size: .83rem; }
+    .status-select { min-height: 36px; max-width: 150px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .empty { padding: 18px; color: var(--muted); text-align: center; }
+    [hidden] { display: none !important; }
+    @media (min-width: 760px) {
+      .wrap { width: min(1120px, calc(100% - 48px)); }
+      .product-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+      .full { grid-column: 1 / -1; }
+      .panel { padding: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar wrap">
+      <h1>ផ្ទាំងអ្នកគ្រប់គ្រង</h1>
+      <button class="button light" id="logout" type="button" hidden>ចាកចេញ</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="panel login" id="login-panel">
+      <h2>ចូលគណនីអ្នកគ្រប់គ្រង</h2>
+      <form id="login-form">
+        <label class="field">ពាក្យសម្ងាត់<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="button" type="submit">ចូល</button>
+        <p class="message" id="login-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="dashboard" id="dashboard" hidden>
+      <section class="panel">
+        <div class="toolbar">
+          <h2 id="product-heading">បន្ថែមទំនិញ</h2>
+          <button class="button light" id="new-product" type="button" hidden>បន្ថែមទំនិញថ្មី</button>
+        </div>
+        <form id="product-form" class="product-fields">
+          <label class="field">ឈ្មោះទំនិញ<input name="name" maxlength="200" required></label>
+          <label class="field">ប្រភេទ<input name="category" maxlength="80" required value="ផ្សេងៗ"></label>
+          <label class="field">តម្លៃថ្មី (រៀល)<input name="priceRiel" type="number" min="0" step="1" required></label>
+          <label class="field">តម្លៃចាស់ (រៀល, ស្រេចចិត្ត)<input name="oldPriceRiel" type="number" min="0" step="1"></label>
+          <label class="field">ស្តុក<input name="stock" type="number" min="0" step="1" required></label>
+          <label class="field full">ការពិពណ៌នា<textarea name="description" maxlength="10000"></textarea></label>
+          <label class="field full">រូបថត (JPG, PNG, WEBP — មិនលើស 3 MB)<input id="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <img class="preview full" id="preview" alt="មើលមុនរូបថត" hidden>
+          <div class="actions full">
+            <button class="button" id="save-product" type="submit">រក្សាទុកទំនិញ</button>
+            <button class="button light" id="cancel-edit" type="button" hidden>បោះបង់ការកែ</button>
+          </div>
+        </form>
+        <p class="message" id="product-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <h2>បញ្ជីទំនិញ</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>រូប</th><th>ទំនិញ</th><th>តម្លៃ</th><th>ស្តុក</th><th>សកម្មភាព</th></tr></thead>
+            <tbody id="products-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="products-empty" hidden>មិនទាន់មានទំនិញទេ។</p>
+      </section>
+
+      <section class="panel">
+        <h2>បញ្ជីកុម្ម៉ង់</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>លេខ/ថ្ងៃ</th><th>អតិថិជន</th><th>ទំនិញ</th><th>សរុប</th><th>ស្ថានភាព</th><th>ប្តូរ</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="orders-empty" hidden>មិនទាន់មានកុម្ម៉ង់ទេ។</p>
+      </section>
+      <p class="message" id="dashboard-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const loginPanel = document.getElementById('login-panel');
+      const dashboard = document.getElementById('dashboard');
+      const form = document.getElementById('product-form');
+      const imageInput = document.getElementById('image');
+      const preview = document.getElementById('preview');
+      let products = [];
+      let editingId = null;
+      let previewUrl = null;
+      const labels = {
+        pending: 'ថ្មី (រង់ចាំបង់)',
+        paid: 'បានបង់',
+        shipped: 'កំពុងដឹក',
+        delivered: 'បានទទួល',
+        cancelled: 'បោះបង់'
+      };
+      const transitions = {
+        pending: ['cancelled'],
+        paid: ['shipped', 'cancelled'],
+        shipped: ['delivered'],
+        delivered: [],
+        cancelled: []
+      };
+
+      function setMessage(id, text, isError = false) {
+        const node = document.getElementById(id);
+        node.textContent = text;
+        node.classList.toggle('error', isError);
+      }
+
+      function el(tag, className = '', text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function money(value) {
+        const number = Number(value);
+        return Number.isSafeInteger(number) && number >= 0 ? `៛${number.toLocaleString('km-KH')}` : '—';
+      }
+
+      async function api(url, options = {}) {
+        const headers = { Accept: 'application/json', ...options.headers };
+        if (!(options.body instanceof FormData) && options.body !== undefined) {
+          headers['Content-Type'] = 'application/json';
+        }
+        const response = await fetch(url, { ...options, headers });
+        let body = {};
+        if (response.status !== 204) {
+          try { body = await response.json(); } catch { body = {}; }
+        }
+        if (!response.ok) {
+          if (response.status === 401) showLogin();
+          throw new Error(body.error || 'សំណើមិនអាចបំពេញបានទេ');
+        }
+        return body;
+      }
+
+      function showLogin() {
+        loginPanel.hidden = false;
+        dashboard.hidden = true;
+        document.getElementById('logout').hidden = true;
+      }
+
+      function showDashboard() {
+        loginPanel.hidden = true;
+        dashboard.hidden = false;
+        document.getElementById('logout').hidden = false;
+      }
+
+      function clearPreview() {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        preview.removeAttribute('src');
+        preview.hidden = true;
+      }
+
+      function resetForm() {
+        form.reset();
+        form.elements.category.value = 'ផ្សេងៗ';
+        editingId = null;
+        clearPreview();
+        document.getElementById('product-heading').textContent = 'បន្ថែមទំនិញ';
+        document.getElementById('save-product').textContent = 'រក្សាទុកទំនិញ';
+        document.getElementById('cancel-edit').hidden = true;
+        document.getElementById('new-product').hidden = true;
+      }
+
+      async function loadData() {
+        const [productData, orderData] = await Promise.all([
+          api('/api/products'),
+          api('/api/admin/orders')
+        ]);
+        if (!Array.isArray(productData) || !Array.isArray(orderData)) {
+          throw new Error('ទម្រង់ទិន្នន័យពីម៉ាស៊ីនមេមិនត្រឹមត្រូវ');
+        }
+        products = productData;
+        renderProducts();
+        renderOrders(orderData);
+      }
+
+      function renderProducts() {
+        const body = document.getElementById('products-body');
+        body.replaceChildren();
+        document.getElementById('products-empty').hidden = products.length > 0;
+        for (const product of products) {
+          const row = document.createElement('tr');
+          const imageCell = document.createElement('td');
+          if (typeof product.imageUrl === 'string' && product.imageUrl.startsWith('/uploads/')) {
+            const image = el('img', 'thumb');
+            image.src = product.imageUrl;
+            image.alt = '';
+            image.loading = 'lazy';
+            image.addEventListener('error', () => image.replaceWith(el('span', 'no-thumb', 'គ្មានរូប')), { once: true });
+            imageCell.append(image);
+          } else imageCell.append(el('span', 'no-thumb', 'គ្មានរូប'));
+          const details = el('td');
+          details.append(el('div', '', String(product.name || '')));
+          details.append(el('div', 'muted', String(product.category || 'ផ្សេងៗ')));
+          const priceCell = el('td');
+          priceCell.append(el('div', '', money(product.priceRiel)));
+          if (Number.isSafeInteger(product.oldPriceRiel)) {
+            priceCell.append(el('del', 'muted', money(product.oldPriceRiel)));
+          }
+          const stockCell = el('td', '', String(product.stock ?? '—'));
+          const actionCell = document.createElement('td');
+          const actions = el('div', 'actions');
+          const edit = el('button', 'button light small', 'កែ');
+          edit.type = 'button';
+          edit.addEventListener('click', () => editProduct(product));
+          const remove = el('button', 'button red small', 'លុប');
+          remove.type = 'button';
+          remove.addEventListener('click', () => deleteProduct(product));
+          actions.append(edit, remove);
+          actionCell.append(actions);
+          row.append(imageCell, details, priceCell, stockCell, actionCell);
+          body.append(row);
+        }
+      }
+
+      function renderOrders(orders) {
+        const body = document.getElementById('orders-body');
+        body.replaceChildren();
+        document.getElementById('orders-empty').hidden = orders.length > 0;
+        for (const order of orders) {
+          const row = document.createElement('tr');
+          row.append(el('td', '', `#${order.id} · ${order.created_at || ''}`));
+          const customer = el('td');
+          customer.append(el('div', '', String(order.customer_name || '')));
+          customer.append(el('div', 'muted', String(order.phone || '')));
+          customer.append(el('div', 'muted', String(order.address || '')));
+          row.append(customer);
+          const itemText = Array.isArray(order.items)
+            ? order.items.map((item) => `${item.productName || 'ទំនិញ'} × ${item.quantity}`).join(' · ')
+            : '—';
+          row.append(el('td', '', itemText), el('td', '', money(order.totalRiel)));
+          const status = Object.hasOwn(labels, order.status) ? order.status : 'pending';
+          row.append(el('td', '', labels[status]));
+          const actionCell = document.createElement('td');
+          const select = el('select', 'status-select');
+          select.setAttribute('aria-label', `ប្តូរស្ថានភាពកុម្ម៉ង់ ${order.id}`);
+          const placeholder = el('option', '', 'ប្តូរស្ថានភាព');
+          placeholder.value = '';
+          placeholder.selected = true;
+          select.append(placeholder);
+          for (const next of transitions[status]) {
+            const option = el('option', '', labels[next]);
+            option.value = next;
+            select.append(option);
+          }
+          select.disabled = transitions[status].length === 0;
+          select.addEventListener('change', () => changeStatus(order.id, select.value, select));
+          actionCell.append(select);
+          row.append(actionCell);
+          body.append(row);
+        }
+      }
+
+      function editProduct(product) {
+        editingId = Number(product.id);
+        form.elements.name.value = product.name || '';
+        form.elements.category.value = product.category || 'ផ្សេងៗ';
+        form.elements.description.value = product.description || '';
+        form.elements.priceRiel.value = product.priceRiel;
+        form.elements.oldPriceRiel.value = product.oldPriceRiel ?? '';
+        form.elements.stock.value = product.stock;
+        imageInput.value = '';
+        clearPreview();
+        if (typeof product.imageUrl === 'string' && product.imageUrl.startsWith('/uploads/')) {
+          preview.src = product.imageUrl;
+          preview.hidden = false;
+        }
+        document.getElementById('product-heading').textContent = 'កែទំនិញ';
+        document.getElementById('save-product').textContent = 'រក្សាទុកការកែ';
+        document.getElementById('cancel-edit').hidden = false;
+        document.getElementById('new-product').hidden = false;
+        setMessage('product-message', '');
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      async function deleteProduct(product) {
+        if (!window.confirm(`តើអ្នកប្រាកដថាចង់លុប "${product.name}" មែនទេ?`)) return;
+        try {
+          await api(`/api/admin/products/${encodeURIComponent(product.id)}`, { method: 'DELETE' });
+          await loadData();
+          setMessage('dashboard-message', 'បានលុបទំនិញ។');
+        } catch (error) {
+          setMessage('dashboard-message', error.message, true);
+        }
+      }
+
+      async function changeStatus(orderId, status, select) {
+        if (!status) return;
+        if (status === 'cancelled' && !window.confirm('តើអ្នកប្រាកដថាចង់បោះបង់កុម្ម៉ង់នេះមែនទេ?')) {
+          select.value = '';
+          return;
+        }
+        select.disabled = true;
+        try {
+          await api(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status })
+          });
+          await loadData();
+          setMessage('dashboard-message', 'បានប្តូរស្ថានភាពកុម្ម៉ង់។');
+        } catch (error) {
+          select.disabled = false;
+          select.value = '';
+          setMessage('dashboard-message', error.message, true);
+        }
+      }
+
+      imageInput.addEventListener('change', () => {
+        clearPreview();
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) {
+          imageInput.value = '';
+          setMessage('product-message', 'ជ្រើសរើស JPG, PNG ឬ WEBP ដែលមិនលើស 3 MB។', true);
+          return;
+        }
+        previewUrl = URL.createObjectURL(file);
+        preview.src = previewUrl;
+        preview.hidden = false;
+        setMessage('product-message', '');
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const saveButton = document.getElementById('save-product');
+        saveButton.disabled = true;
+        const oldPriceInput = form.elements.oldPriceRiel.value;
+        const payload = {
+          name: form.elements.name.value.trim(),
+          category: form.elements.category.value.trim(),
+          description: form.elements.description.value,
+          priceRiel: Number(form.elements.priceRiel.value),
+          oldPriceRiel: oldPriceInput === '' ? null : Number(oldPriceInput),
+          stock: Number(form.elements.stock.value)
+        };
+        const file = imageInput.files && imageInput.files[0];
+        try {
+          const saved = await api(
+            editingId ? `/api/admin/products/${encodeURIComponent(editingId)}` : '/api/admin/products',
+            { method: editingId ? 'PUT' : 'POST', body: JSON.stringify(payload) }
+          );
+          const id = saved.id || editingId;
+          if (file) {
+            try {
+              const formData = new FormData();
+              formData.append('image', file);
+              await api(`/api/admin/products/${encodeURIComponent(id)}/image`, {
+                method: 'POST',
+                body: formData
+              });
+            } catch (error) {
+              await loadData();
+              setMessage('product-message', `ទំនិញបានរក្សាទុក ប៉ុន្តែរូបថតមិនបានផ្ទុកឡើង៖ ${error.message}`, true);
+              return;
+            }
+          }
+          resetForm();
+          await loadData();
+          setMessage('product-message', 'បានរក្សាទុកទំនិញ។');
+        } catch (error) {
+          setMessage('product-message', error.message, true);
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+        button.disabled = true;
+        setMessage('login-message', '');
+        const password = String(new FormData(event.currentTarget).get('password') || '');
+        try {
+          await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
+          showDashboard();
+          await loadData();
+        } catch (error) {
+          setMessage('login-message', error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById('logout').addEventListener('click', async () => {
+        try {
+          await api('/api/admin/logout', { method: 'POST' });
+          document.getElementById('login-form').reset();
+          showLogin();
+        } catch (error) {
+          setMessage('dashboard-message', error.message, true);
+        }
+      });
+      document.getElementById('cancel-edit').addEventListener('click', resetForm);
+      document.getElementById('new-product').addEventListener('click', resetForm);
+
+      api('/api/admin/orders').then((orders) => {
+        if (!Array.isArray(orders)) throw new Error('ទម្រង់ទិន្នន័យកុម្ម៉ង់មិនត្រឹមត្រូវ');
+        showDashboard();
+        return loadData();
+      }).catch((error) => {
+        if (loginPanel.hidden) showLogin();
+        if (error.message !== 'ត្រូវចូលគណនីអ្នកគ្រប់គ្រងជាមុន') setMessage('login-message', error.message, true);
+      });
+    })();
+  </script>
+</body>
+</html>
